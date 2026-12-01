@@ -262,7 +262,10 @@ written to `~/.android/debug.keystore` alone it wasn't the one the build
 signed with, and every release up to build 21 had a key of its own. Build
 22 (`build-claude-eager-franklin-417v0b-22`) is the first with the debug
 key: installing it over an earlier build takes one `route reinstall`,
-later builds update in place.
+later builds update in place. `route.bat` installs build 35
+(`build-master-35`, master at `23e61f4`: the draw contexts at KGSL priority
+3, which fixed Fable's light flashes) by default; same key, so it installs
+over build 22 in place.
 
 ## Requirements
 
