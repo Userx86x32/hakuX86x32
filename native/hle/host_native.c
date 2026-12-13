@@ -161,6 +161,29 @@ int hle_host_render_scale(void)
     return g_render_scale;
 }
 
+#define SKIP_VSH_MAX 8
+static uint64_t g_skip_vsh[SKIP_VSH_MAX];
+static unsigned g_nskip_vsh;
+
+void nc_hle_skip_vsh(uint64_t hash)
+{
+    for (unsigned i = 0; i < g_nskip_vsh; i++) {
+        if (g_skip_vsh[i] == hash) {
+            return;
+        }
+    }
+    if (hash && g_nskip_vsh < SKIP_VSH_MAX) {
+        g_skip_vsh[g_nskip_vsh] = hash;
+        __atomic_store_n(&g_nskip_vsh, g_nskip_vsh + 1, __ATOMIC_RELEASE);
+    }
+}
+
+const uint64_t *hle_host_skip_vsh(unsigned *n)
+{
+    *n = __atomic_load_n(&g_nskip_vsh, __ATOMIC_ACQUIRE);
+    return g_skip_vsh;
+}
+
 /* A custom Vulkan driver's entry point (the app loads Turnip through
  * adrenotools), or the system driver's. */
 static PFN_vkGetInstanceProcAddr g_custom_gipa;

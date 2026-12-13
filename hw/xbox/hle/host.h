@@ -149,6 +149,10 @@ void hle_host_gpu_lost(const char *why);
 const char *hle_host_base_path(void);
 /* The render scale, 1-4 times the title's resolution. */
 int hle_host_render_scale(void);
+/* The vertex programs (hashes, as the draw log's vsh=) whose draws a mod has
+ * the game drop (mods/README.md skipvsh): *n of them, the list (any thread,
+ * set before boot). */
+const uint64_t *hle_host_skip_vsh(unsigned *n);
 /* vkGetInstanceProcAddr of the Vulkan driver to use (a custom driver's or
  * the system's), as a void pointer; NULL if none. */
 void *hle_host_vk_loader(void);

@@ -1,0 +1,12 @@
+name: Fog off
+description: Removes Fable's drifting fog layer, which hakuX draws wrong: thin horizontal streaks over the whole scene (walls, snow, sky), most visible in Hook Coast and when the camera turns. Takes effect when the game starts or a savestate loads.
+author: hakuX
+skipvsh: 24c0edec3cb8b2b7
+
+# Fable draws its fog as one full-screen quad after the scenery: four lookups
+# of a 64x64x64 noise volume on planes through the camera, blended by source
+# alpha (vertex program 24c0edec3cb8b2b7, tex 228 on all four stages; the
+# Hook Coast captures on the diag-results branch, captures/hookcoast-*).
+# Under hakuX it shows as horizontal streaks instead of soft drifting cloud;
+# dropping that program's draws (skipvsh) removes the layer and the streaks.
+# No XBE patch: the hash is the emulator's, of the program's microcode.

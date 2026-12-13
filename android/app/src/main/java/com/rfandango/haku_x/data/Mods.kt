@@ -9,7 +9,8 @@ import java.util.Locale
 
 /**
  * A mod (mods/README.md): its folder name, what it says about itself, its XBE
- * patches (file, line) and the vblank rate it asks for (0: the video mode's).
+ * patches (file, line), the vblank rate it asks for (0: the video mode's) and
+ * the vertex programs whose draws it drops (skipvsh: 16-digit hex hashes).
  */
 data class ModInfo(
   val id: String,
@@ -18,6 +19,7 @@ data class ModInfo(
   val author: String,
   val patches: List<Pair<String, String>>,
   val refresh: Int = 0,
+  val skipVsh: List<String> = emptyList(),
 )
 
 /** A cheat (mods/README.md): its name, note, once, and its code lines as written. */
@@ -98,6 +100,8 @@ object ModCatalog {
       author = fields["author"].orEmpty(),
       patches = patches,
       refresh = fields["refresh"]?.toIntOrNull() ?: 0,
+      skipVsh = fields["skipvsh"].orEmpty().split(',', ' ').map { it.trim().lowercase(Locale.ROOT) }
+        .filter { it.length in 1..16 && it.all { c -> c in '0'..'9' || c in 'a'..'f' } },
     )
   }
 
@@ -242,6 +246,9 @@ object ModRun {
       for ((xbe, line) in mod.patches) lines += "$kind\t$xbe\t${mod.id}\t$line"
     }
     on.maxOfOrNull { it.refresh }?.takeIf { it > 0 }?.let { lines += "refresh\t$it" }
+    for (mod in on) {
+      for (h in mod.skipVsh) lines += "skipvsh\t$h"
+    }
     for (c in game.cheats) {
       lines += "cheat\t${if (choices.cheat(c.name)) 1 else 0}\t${if (c.once) 1 else 0}\t${c.name}"
       for (l in c.code) lines += "code\t$l"

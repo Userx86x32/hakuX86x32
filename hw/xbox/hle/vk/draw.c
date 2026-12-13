@@ -1270,15 +1270,17 @@ static bool g_snap_trunc;
 static unsigned g_prop_gen;
 
 /* HlePshKey.vol's HLE_PSH_DITHER* bits for a program draw into rt: a 16-bit
- * colour target dithered as the title asks (D3DRS_DITHERENABLE, the NV2A's
- * SET_DITHER_ENABLE). debug.hakux.dither (live; HAKUX_HLE_DITHER at start):
- * 0 never, 1 every 16-bit target, unset or anything else as the title asks. */
+ * colour target dithered (D3DRS_DITHERENABLE, the NV2A's SET_DITHER_ENABLE).
+ * Off by default: at the render scale the 4x4 pattern is a fixed grid of
+ * dots over flat skies (Fable's Hook Coast), worse than the steps it hides.
+ * debug.hakux.dither (live; HAKUX_HLE_DITHER at start): 1 every 16-bit
+ * target, 2 as the title asks, anything else (unset) never. */
 static uint8_t dither_bits(const HleCmdState *s, const HleVkSurf *rt)
 {
     static int env = -2, mode;
     if (env == -2) {
         const char *e = getenv("HAKUX_HLE_DITHER");
-        env = e && (*e == '0' || *e == '1') && !e[1] ? *e - '0' : -1;
+        env = e && *e == '1' && !e[1] ? 1 : e && *e == '2' && !e[1] ? -1 : 0;
         mode = env;
     }
 #ifdef __ANDROID__
@@ -1286,10 +1288,10 @@ static uint8_t dither_bits(const HleCmdState *s, const HleVkSurf *rt)
     if (polled != g_prop_gen) {
         char v[PROP_VALUE_MAX] = "";
         polled = g_prop_gen;
-        /* "0" / "1"; empty (cleared) or anything else: back to the start's
-         * (HAKUX_HLE_DITHER, else as the title asks) */
+        /* "0", "1", "2"; empty (cleared) or anything else: back to the
+         * start's (HAKUX_HLE_DITHER, else never) */
         hle_prop_get("debug.hakux.dither", v);
-        mode = (v[0] == '0' || v[0] == '1') && !v[1] ? v[0] - '0' : env;
+        mode = v[0] && !v[1] && v[0] >= '0' && v[0] <= '2' ? (v[0] == '2' ? -1 : v[0] - '0') : env;
     }
 #endif
     if (!rt || !(rt->aspect & VK_IMAGE_ASPECT_COLOR_BIT)) {
@@ -3436,6 +3438,15 @@ void hle_draw_cmd_draw(const HleCmdDraw *c, VkCommandBuffer cb, uint32_t rt_id, 
         for (int i = 0; i < nskip; i++) {
             if (c->vsh == skip[i] && (skip_n[i] < 0 || c->count == (uint64_t)skip_n[i]) &&
                 (skip_at[i] < 0 || (g_dr.st.rs[RS_ALPHATESTENABLE] != 0) == (skip_at[i] != 0))) {
+                drop(DROP_SKIP, c, rt_id, ds_id);
+                return;
+            }
+        }
+        /* the mods' (mods/README.md skipvsh): the program's every draw */
+        unsigned nmod;
+        const uint64_t *mod = c->vsh ? hle_host_skip_vsh(&nmod) : NULL;
+        for (unsigned i = 0; mod && i < nmod; i++) {
+            if (c->vsh == mod[i]) {
                 drop(DROP_SKIP, c, rt_id, ds_id);
                 return;
             }

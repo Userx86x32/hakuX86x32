@@ -5,6 +5,7 @@
 
 #include "native/core/cheats.h"
 #include "native/core/memscan.h"
+#include "native/hle/hle_native.h"
 #include "native/cpu/cpu.h"
 #include "native/dev/dev.h"
 #include <sys/system_properties.h>
@@ -516,6 +517,14 @@ void nc_mods_install(NcDisc *disc)
             const unsigned hz = (unsigned)atoi(s);
             nc_dev_nv2a_vblank_multiply((hz + 30) / 60);
             nc_log("hakuX-native-mods", "vblank at %u Hz for a 60 Hz mode", (hz + 30) / 60 * 60);
+            continue;
+        }
+        if (!strcmp(kind, "skipvsh")) {
+            /* a mod's skipvsh: that vertex program's draws dropped (Fable's
+             * "Fog off": its full-screen fog layer) */
+            const uint64_t h = strtoull(s, NULL, 16);
+            nc_hle_skip_vsh(h);
+            nc_log("hakuX-native-mods", "draws of vertex program %016llx dropped", (unsigned long long)h);
             continue;
         }
         if (!strcmp(kind, "file")) {

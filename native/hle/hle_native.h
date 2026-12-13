@@ -38,6 +38,9 @@ bool nc_hle_pb_active(void);
 void nc_hle_set_vk_loader(void *gipa);
 /* Before boot: the HLE GPU's render scale (1-4x the title's resolution). */
 void nc_hle_set_render_scale(int scale);
+/* Before boot (the mod manifest's skipvsh lines): the draws of the vertex
+ * program with this hash are dropped (hle_host_skip_vsh). */
+void nc_hle_skip_vsh(uint64_t hash);
 /* Before boot: the app's "Asynchronous shader compilation" and "Build cached
  * shaders before starting" settings (hw/xbox/hle/vk/pipeasync.h). */
 void nc_hle_set_pipeline_options(bool async, bool prebuild);

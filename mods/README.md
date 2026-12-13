@@ -40,6 +40,10 @@ author: someone
   mode; a 50 Hz one scales with it): a game paced by vblanks presents that
   many frames a second. A frame-locked game then runs that much faster
   unless the mod's patches halve its steps.
+- `skipvsh: <hash>[,<hash>...]` drops every draw of those vertex programs
+  (16 hex digits, the program hashes hakuX logs as `vsh=`, e.g. with
+  `debug.hakux.psframe`): an effect hakuX draws wrong, turned off without
+  an XBE patch. A mod may have it and no patches.
 - `[<file>]` starts the patches of an XBE on the disc, by its path there
   (`default.xbe`, `doa2.xbe`, `bin\game.xbe`). Each line is a virtual
   address, a colon and the bytes written there (hex pairs). `old -> new`
