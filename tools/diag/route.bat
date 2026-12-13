@@ -131,6 +131,9 @@ rem ---- the scripts to the phone ----
 :push_scripts
 "%ADB%" shell mkdir -p /data/local/tmp/hakux
 "%ADB%" push "%HERE%route.sh" "%HERE%route_report.sh" "%HERE%route_trace.pbtx" /data/local/tmp/hakux/ >nul || exit /b 1
+rem LF on the phone whatever the PC's copies have (CRLF breaks the phone's sh:
+rem a copy saved by an editor or made outside git; .gitattributes keeps git's LF)
+"%ADB%" shell "cd /data/local/tmp/hakux && for f in route.sh route_report.sh route_trace.pbtx; do tr -d '\r' < $f > $f.lf && mv $f.lf $f; done" || exit /b 1
 if exist "%HERE%route.cfg" ("%ADB%" push "%HERE%route.cfg" /data/local/tmp/hakux/ >nul) else ("%ADB%" shell rm -f /data/local/tmp/hakux/route.cfg)
 exit /b 0
 
