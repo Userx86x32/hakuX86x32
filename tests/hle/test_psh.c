@@ -272,6 +272,30 @@ static void test_bumpenv(void)
     HT_CHECK(strstr(buf, "t2.rgb *= clamp(l.x * t1.r + l.y, 0.0, 1.0);") != NULL);
 }
 
+/* HLE_PSH_DITHER*: the 16-bit target's ordered offset after the output,
+ * over the source alpha for a SRCALPHA blend; none without the bits */
+static void test_dither(void)
+{
+    uint32_t rs[HLE_PS_REGS] = { 0 };
+    rs[HLE_PS_COUNT] = 1;
+    HlePshKey k;
+    hle_psh_key(rs, &k);
+    HT_CHECK(hle_psh_glsl(&k, buf, sizeof(buf), NULL) > 0);
+    HT_CHECK(strstr(buf, "bay[") == NULL);
+    k.vol = HLE_PSH_DITHER555;
+    HT_CHECK(hle_psh_glsl(&k, buf, sizeof(buf), NULL) > 0);
+    const char *o = strstr(buf, "  oColor = ");
+    const char *d = strstr(buf, "oColor.rgb += dd * vec3(1.0 / 31.0, 1.0 / 31.0, 1.0 / 31.0); }");
+    HT_CHECK(o && d && d > o);
+    k.vol = HLE_PSH_DITHER565 | HLE_PSH_DITHER_SRCA | 1;          /* and t0 a volume */
+    HT_CHECK(hle_psh_glsl(&k, buf, sizeof(buf), NULL) > 0);
+    HT_CHECK(strstr(buf, "oColor.rgb += dd * vec3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0)"
+                         " / max(oColor.a, 1.0 / 16.0); }") != NULL);
+    k.sblend = 1;                       /* the shader's own blend: no offset */
+    HT_CHECK(hle_psh_glsl(&k, buf, sizeof(buf), NULL) > 0);
+    HT_CHECK(strstr(buf, "bay[") == NULL);
+}
+
 static void test_overflow(void)
 {
     uint32_t rs[HLE_PS_REGS] = { 0 };
@@ -290,6 +314,7 @@ int main(void)
     HT_RUN(test_reflect);
     HT_RUN(test_shadow_project);
     HT_RUN(test_bumpenv);
+    HT_RUN(test_dither);
     HT_RUN(test_overflow);
     HT_DONE();
 }

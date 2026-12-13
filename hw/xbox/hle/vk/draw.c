@@ -41,7 +41,7 @@
 enum {
     RS_ZFUNC = 57, RS_ALPHAFUNC = 58, RS_ALPHABLENDENABLE = 59, RS_ALPHATESTENABLE = 60,
     RS_ALPHAREF = 61, RS_SRCBLEND = 62, RS_DESTBLEND = 63, RS_ZWRITEENABLE = 64,
-    RS_SHADEMODE = 66, RS_COLORWRITEENABLE = 67, RS_STENCILZFAIL = 68,
+    RS_DITHERENABLE = 65, RS_SHADEMODE = 66, RS_COLORWRITEENABLE = 67, RS_STENCILZFAIL = 68,
     RS_STENCILPASS = 69, RS_STENCILFUNC = 70, RS_STENCILREF = 71, RS_STENCILMASK = 72,
     RS_STENCILWRITEMASK = 73, RS_BLENDOP = 74, RS_BLENDCOLOR = 75,
     RS_FOGENABLE = 92, RS_FOGTABLEMODE = 93, RS_FOGSTART = 94, RS_FOGEND = 95,
@@ -1268,6 +1268,52 @@ static bool g_snap_trunc;
 /* New at each hle_draw_psframe_poll that reads the properties (every 3
  * swaps): the draw path reads its own (skipvsh, vtok, psdbg) at its next draw */
 static unsigned g_prop_gen;
+
+/* HlePshKey.vol's HLE_PSH_DITHER* bits for a program draw into rt: a 16-bit
+ * colour target dithered as the title asks (D3DRS_DITHERENABLE, the NV2A's
+ * SET_DITHER_ENABLE). debug.hakux.dither (live; HAKUX_HLE_DITHER at start):
+ * 0 never, 1 every 16-bit target, unset or anything else as the title asks. */
+static uint8_t dither_bits(const HleCmdState *s, const HleVkSurf *rt)
+{
+    static int mode = -2;
+    if (mode == -2) {
+        const char *e = getenv("HAKUX_HLE_DITHER");
+        mode = e && (*e == '0' || *e == '1') ? *e - '0' : -1;
+    }
+#ifdef __ANDROID__
+    static unsigned polled;
+    if (polled != g_prop_gen) {
+        char v[PROP_VALUE_MAX] = "";
+        polled = g_prop_gen;
+        if (hle_prop_get("debug.hakux.dither", v) > 0) {
+            mode = (v[0] == '0' || v[0] == '1') && !v[1] ? v[0] - '0' : -1;
+        }
+    }
+#endif
+    if (!rt || !(rt->aspect & VK_IMAGE_ASPECT_COLOR_BIT)) {
+        return 0;
+    }
+    uint8_t steps = rt->fmt == VK_FORMAT_A1R5G5B5_UNORM_PACK16 ? HLE_PSH_DITHER555 :
+                    rt->fmt == VK_FORMAT_R5G6B5_UNORM_PACK16 ? HLE_PSH_DITHER565 : 0;
+    if (!steps) {
+        return 0;
+    }
+    const bool asked = s->rs[RS_DITHERENABLE] != 0;
+    static int s_last = -1;
+    if (s_last != (int)asked * 2 + (mode == 1)) {      /* what the title asks, logged as it changes */
+        s_last = (int)asked * 2 + (mode == 1);
+        hle_log("hakuX-hle-pipe", "dither: a 16-bit target (fmt %d), the title's DITHERENABLE %u, "
+                "debug.hakux.dither %s", (int)rt->fmt, (unsigned)asked,
+                mode < 0 ? "as the title" : mode ? "on" : "off");
+    }
+    if (mode == 0 || (mode < 0 && !asked)) {
+        return 0;
+    }
+    if (s->rs[RS_ALPHABLENDENABLE] && s->rs[RS_SRCBLEND] == 0x302) {     /* SRCALPHA */
+        steps |= HLE_PSH_DITHER_SRCA;
+    }
+    return steps;
+}
 unsigned g_hle_zeq;
 
 unsigned hle_draw_zeq(const HleCmdDraw *c, uint32_t ds_id)
@@ -3497,6 +3543,7 @@ void hle_draw_cmd_draw(const HleCmdDraw *c, VkCommandBuffer cb, uint32_t rt_id, 
         k.pk.specular = s->rs[RS_SPECULARENABLE] != 0;
         k.pk.point_sprite = c->prim == 0 && s->rs[RS_POINTSPRITEENABLE] != 0;
         k.pk.out_bgra = rt && hle_surf_out_bgra(rt->fmt);
+        k.pk.vol |= dither_bits(s, rt);
         for (unsigned st = 0; st < 4; st++) {
             k.pk.alpha_kill |= (c->tex[st] && s->tss[st][TSS_ALPHAKILL] != 0) << st;
         }

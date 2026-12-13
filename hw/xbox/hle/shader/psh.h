@@ -81,7 +81,7 @@ typedef struct HlePshKey {
                                            push block's fog.w names has its linear
                                            texture kept to its own size, part of a
                                            larger surface (ff.h HLE_NVRECT_GLSL); bits
-                                           5-7 free */
+                                           5-7: HLE_PSH_DITHER* */
     uint8_t wbuf;                       /* W-buffering: depth = vW (HLE_WBUF_*_GLSL) */
     uint8_t fbfetch;                    /* stages (bits 0-3) whose texture is the colour
                                            target drawn into: its pixel, read as the
@@ -92,6 +92,16 @@ typedef struct HlePshKey {
                                            HleFfPsKey.sblend) */
 } HlePshKey;
 #define HLE_PSH_RECT 0x10u              /* HlePshKey.vol: a linear texture kept to its size */
+/* HlePshKey.vol bits 5-7: the NV2A's dithering (D3DRS_DITHERENABLE) of a 16-bit
+ * colour target, which hides its 5- and 6-bit steps: 555 (A1R5G5B5,
+ * X1R5G5B5) or 565 (R5G6B5) steps, and SRCA when the draw blends by its
+ * source alpha (the offset over that alpha, so that the blend's result moves
+ * by it). Without it Fable's 16-bit frame showed its fog layer (a faint
+ * volume-noise pass over the whole screen) as hard-edged streaks and its
+ * skies as bands. A key without them is unchanged. */
+#define HLE_PSH_DITHER555  0x20u
+#define HLE_PSH_DITHER565  0x40u
+#define HLE_PSH_DITHER_SRCA 0x80u
 
 /* Key from the render-state array (rs[0..56] = the pixel-shader block). */
 void hle_psh_key(const uint32_t *rs, HlePshKey *k);

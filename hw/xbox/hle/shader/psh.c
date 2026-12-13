@@ -592,6 +592,19 @@ size_t hle_psh_glsl(const HlePshKey *k, char *buf, size_t cap, unsigned *unsuppo
                                        "any(isinf(vTex2)) ? 1.0 : 0.0, 0.0, 1.0)" :
                       k->debug == 24 ? "sampc(2u, vec3(0.3, 0.5, 0.8))" : "outc";
     put(&b, "  oColor = %s;\n%s", dbg, k->out_bgra ? "  oColor = oColor.bgra;\n" : "");
+    if ((k->vol & (HLE_PSH_DITHER555 | HLE_PSH_DITHER565)) && !k->sblend && !k->debug) {
+        /* the NV2A's dithering of a 16-bit target: a 4x4 ordered offset of
+         * up to half a step of the target's channels (rounded to them by the
+         * attachment); a draw blended by its source alpha takes it over that
+         * alpha (at least 1/16), so the blend's result moves by the offset */
+        put(&b, "  { const float bay[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0,\n"
+                "      3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);\n"
+                "    ivec2 dp = ivec2(gl_FragCoord.xy) & 3;\n"
+                "    float dd = (bay[dp.y * 4 + dp.x] + 0.5) / 16.0 - 0.5;\n"
+                "    oColor.rgb += dd * vec3(1.0 / 31.0, %s, 1.0 / 31.0)%s; }\n",
+            k->vol & HLE_PSH_DITHER565 ? "1.0 / 63.0" : "1.0 / 31.0",
+            k->vol & HLE_PSH_DITHER_SRCA ? " / max(oColor.a, 1.0 / 16.0)" : "");
+    }
     if (k->sblend) {
         put(&b, "  { ivec4 sv = ivec4(floor(clamp(%s, 0.0, 1.0) * 255.0 + 0.5));\n"
         "    ivec4 dv = ivec4(floor(clamp(subpassLoad(uFb), 0.0, 1.0) * 255.0 + 0.5));\n"
