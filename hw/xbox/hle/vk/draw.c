@@ -1275,19 +1275,21 @@ static unsigned g_prop_gen;
  * 0 never, 1 every 16-bit target, unset or anything else as the title asks. */
 static uint8_t dither_bits(const HleCmdState *s, const HleVkSurf *rt)
 {
-    static int mode = -2;
-    if (mode == -2) {
+    static int env = -2, mode;
+    if (env == -2) {
         const char *e = getenv("HAKUX_HLE_DITHER");
-        mode = e && (*e == '0' || *e == '1') ? *e - '0' : -1;
+        env = e && (*e == '0' || *e == '1') && !e[1] ? *e - '0' : -1;
+        mode = env;
     }
 #ifdef __ANDROID__
     static unsigned polled;
     if (polled != g_prop_gen) {
         char v[PROP_VALUE_MAX] = "";
         polled = g_prop_gen;
-        if (hle_prop_get("debug.hakux.dither", v) > 0) {
-            mode = (v[0] == '0' || v[0] == '1') && !v[1] ? v[0] - '0' : -1;
-        }
+        /* "0" / "1"; empty (cleared) or anything else: back to the start's
+         * (HAKUX_HLE_DITHER, else as the title asks) */
+        hle_prop_get("debug.hakux.dither", v);
+        mode = (v[0] == '0' || v[0] == '1') && !v[1] ? v[0] - '0' : env;
     }
 #endif
     if (!rt || !(rt->aspect & VK_IMAGE_ASPECT_COLOR_BIT)) {
