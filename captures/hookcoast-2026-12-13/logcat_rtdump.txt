@@ -1,0 +1,19 @@
+--------- beginning of main
+12-13 06:48:08.248 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1316477 prog_fog=832351 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:08.404 I/hakuX-hle-back(23971): rtdump: 180 skipped: no surface
+12-13 06:48:08.404 I/hakuX-hle-back(23971): rtdump: 228 skipped: no surface
+12-13 06:48:08.404 I/hakuX-hle-back(23971): rtdump: 230 skipped: no surface
+12-13 06:48:08.404 I/hakuX-hle-back(23971): rtdump: 178 skipped: no surface
+12-13 06:48:08.451 I/hakuX-hle-back(23971): rtdump: 14 snapshots of swap 1993
+12-13 06:48:08.473 I/hakuX-hle-back(23971): rtdump: 8 targets of swap 1993 in /data/user/0/com.rfandango.haku_x.debug/files/native/hdd/../hle/hle_shadow
+12-13 06:48:09.248 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1353394 prog_fog=855838 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:10.248 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1392368 prog_fog=880691 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:11.248 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1430979 prog_fog=905283 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:12.249 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1470252 prog_fog=930293 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:13.249 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1508847 prog_fog=954900 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:14.249 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1548145 prog_fog=979892 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:14.518 I/hakuX-hle-back(23971): present: the queue's lock waited for 91.1 ms/s; the presenter's submits held it 3.7 ms/s, its presents 15.0; it waited 5.4 ms/s for its passes (the present waits on the GPU), 1.5 for images
+12-13 06:48:14.956 I/hakuX-hle-back(23971): surface 286: 128x128 fmt 0x6 at guest resolution
+12-13 06:48:14.964 I/hakuX-hle-back(23971): surface 288: 128x128 fmt 0x6 at guest resolution
+12-13 06:48:15.249 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=1587382 prog_fog=1004499 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:48:15.249 I/hakuX-hle-pipe(23971): per s: cache=0 queued=0 built=0 inplace=0 inflight=0 prebuilt_used=9 skipped_draws=0 | pipelines 785 (prebuilt 785)

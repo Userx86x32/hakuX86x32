@@ -1,0 +1,9 @@
+--------- beginning of main
+12-13 06:49:46.767 I/hakuX-hle-back(24261): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=218862 prog_fog=137568 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:46.767 I/hakuX-hle-pipe(24261): per s: cache=0 queued=0 built=0 inplace=0 inflight=0 prebuilt_used=1 skipped_draws=0 | pipelines 785 (prebuilt 785)
+12-13 06:49:47.767 I/hakuX-hle-back(24261): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=259179 prog_fog=162795 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:48.767 I/hakuX-hle-back(24261): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=299316 prog_fog=187868 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:49.767 I/hakuX-hle-back(24261): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=339033 prog_fog=212923 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:50.767 I/hakuX-hle-back(24261): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=378462 prog_fog=237699 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:51.014 I/hakuX-hle-back(24261): present: the queue's lock waited for 74.4 ms/s; the presenter's submits held it 4.1 ms/s, its presents 15.0; it waited 2.2 ms/s for its passes (the present waits on the GPU), 1.1 for images
+12-13 06:49:51.767 I/hakuX-hle-back(24261): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=418244 prog_fog=262757 dropped: state=0 target=0 skip=0 layout=0 pipeline=0

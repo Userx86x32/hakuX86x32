@@ -1,0 +1,8 @@
+--------- beginning of main
+12-13 06:49:01.122 I/hakuX-hle-back(23971): pixhist: 563 records, 7 program draws changed 200,150, in /data/user/0/com.rfandango.haku_x.debug/files/native/hdd/../hle/hle_shadow/pix_5123.txt
+12-13 06:49:01.250 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=3442294 prog_fog=2149118 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:02.250 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=3481308 prog_fog=2174090 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:03.250 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=3519951 prog_fog=2198845 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:04.250 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=3558342 prog_fog=2223578 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
+12-13 06:49:04.561 I/hakuX-hle-back(23971): present: the queue's lock waited for 100.2 ms/s; the presenter's submits held it 4.7 ms/s, its presents 16.6; it waited 2.6 ms/s for its passes (the present waits on the GPU), 1.2 for images
+12-13 06:49:05.250 I/hakuX-hle-back(23971): ff3d=0 lit=0 fog=0 texgen=0 texxform=0 blend=0 psprite=0 prog=3597531 prog_fog=2248881 dropped: state=0 target=0 skip=0 layout=0 pipeline=0
